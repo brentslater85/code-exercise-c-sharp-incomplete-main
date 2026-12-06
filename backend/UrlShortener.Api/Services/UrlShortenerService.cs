@@ -24,7 +24,7 @@ public class UrlShortenerService : IUrlShortenerService
 
         var exists = await _db.ShortenedUrls.AnyAsync(u => u.Alias == alias);
         if (exists)
-            throw new InvalidOperationException($"The alias '{alias}' is already taken.");
+            throw new DuplicateAliasException(alias);
 
         var entry = new ShortenedUrl
         {

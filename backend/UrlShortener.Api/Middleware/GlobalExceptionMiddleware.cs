@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using UrlShortener.Api.Services;
 
 namespace UrlShortener.Api.Middleware;
 
@@ -22,7 +23,10 @@ public class GlobalExceptionMiddleware
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Unhandled exception for {Method} {Path}", context.Request.Method, context.Request.Path);
+            if (ex is DuplicateAliasException)
+                _logger.LogInformation("Duplicate alias for {Method} {Path}", context.Request.Method, context.Request.Path);
+            else
+                _logger.LogError(ex, "Unhandled exception for {Method} {Path}", context.Request.Method, context.Request.Path);
             await WriteErrorResponseAsync(context, ex);
         }
     }
@@ -30,11 +34,14 @@ public class GlobalExceptionMiddleware
     private static async Task WriteErrorResponseAsync(HttpContext context, Exception ex)
     {
         context.Response.ContentType = "application/json";
-        context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
+        var isDuplicateAlias = ex is DuplicateAliasException;
+        context.Response.StatusCode = isDuplicateAlias
+            ? (int)HttpStatusCode.BadRequest
+            : (int)HttpStatusCode.InternalServerError;
 
         var response = new
         {
-            error = "An unexpected error occurred. Please try again later."
+            error = isDuplicateAlias ? ex.Message : "An unexpected error occurred. Please try again later."
         };
 
         await context.Response.WriteAsync(JsonSerializer.Serialize(response));

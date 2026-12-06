@@ -46,7 +46,7 @@ public class UrlsController : ControllerBase
         if (fullUrl is null)
             return NotFound(new { error = $"No URL found for alias '{alias}'." });
 
-        return Redirect(fullUrl);
+        return RedirectPermanentPreserveMethod(fullUrl);
     }
 
     // DELETE /{alias}
