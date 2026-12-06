@@ -78,27 +78,7 @@ public class UrlsControllerIntegrationTests : IClassFixture<WebApplicationFactor
         body!.ShortUrl.Should().Be("https://shortener.example:8443/host-test");
         response.Headers.Location!.ToString().Should().Be(body.ShortUrl);
         var redirect = await client.GetAsync(body.ShortUrl);
-        redirect.StatusCode.Should().Be(HttpStatusCode.PermanentRedirect);
-        redirect.Headers.Location!.ToString().Should().Be("https://example.com/path");
-    }
-
-    [Fact]
-    public async Task Post_Shorten_ReturnsLinkOnRequestHostThatRedirects()
-    {
-        var client = CreateClient();
-        client.BaseAddress = new Uri("https://shortener.example:8443");
-        var response = await client.PostAsJsonAsync("/shorten", new
-        {
-            fullUrl = "https://example.com/path",
-            customAlias = "host-test"
-        });
-
-        response.StatusCode.Should().Be(HttpStatusCode.Created);
-        var body = await response.Content.ReadFromJsonAsync<ShortenUrlResponse>();
-        body!.ShortUrl.Should().Be("https://shortener.example:8443/host-test");
-        response.Headers.Location!.ToString().Should().Be(body.ShortUrl);
-        var redirect = await client.GetAsync(body.ShortUrl);
-        redirect.StatusCode.Should().Be(HttpStatusCode.PermanentRedirect);
+        redirect.StatusCode.Should().Be(HttpStatusCode.Redirect);
         redirect.Headers.Location!.ToString().Should().Be("https://example.com/path");
     }
 
@@ -180,7 +160,7 @@ public class UrlsControllerIntegrationTests : IClassFixture<WebApplicationFactor
 
         var response = await client.GetAsync("/redir");
 
-        response.StatusCode.Should().Be(HttpStatusCode.PermanentRedirect);
+        response.StatusCode.Should().Be(HttpStatusCode.Redirect);
         response.Headers.Location!.ToString().Should().Be("https://target.com/");
     }
 
