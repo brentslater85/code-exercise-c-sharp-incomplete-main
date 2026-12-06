@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using UrlShortener.Api.Models;
 using UrlShortener.Api.Services;
 
@@ -20,8 +21,10 @@ public class UrlsController : ControllerBase
     [HttpPost("shorten")]
     public async Task<IActionResult> Shorten([FromBody] ShortenUrlRequest request)
     {        
-                            return Ok();
+        var response = await _service.ShortenAsync(request, "http://localhost:8080");
+        return Created(response.ShortUrl, response);
     }
+
 
     // GET /urls
     [HttpGet("urls")]
