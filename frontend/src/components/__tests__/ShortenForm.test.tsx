@@ -11,24 +11,30 @@ describe('ShortenForm', () => {
   });
 
   it('shows a validation error when submitted with empty URL', async () => {
-    render(<ShortenForm onSubmit={vi.fn()} />);
+    const onSubmit = vi.fn();
+    render(<ShortenForm onSubmit={onSubmit} />);
     fireEvent.click(screen.getByRole('button', { name: /shorten url/i }));
     expect(await screen.findByText(/url is required/i)).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it('shows a validation error for an invalid URL', async () => {
-    render(<ShortenForm onSubmit={vi.fn()} />);
+    const onSubmit = vi.fn();
+    render(<ShortenForm onSubmit={onSubmit} />);
     await userEvent.type(screen.getByLabelText(/long url/i), 'not-a-url');
     fireEvent.click(screen.getByRole('button', { name: /shorten url/i }));
     expect(await screen.findByText(/valid url/i)).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it('shows a validation error for an invalid alias', async () => {
-    render(<ShortenForm onSubmit={vi.fn()} />);
+    const onSubmit = vi.fn();
+    render(<ShortenForm onSubmit={onSubmit} />);
     await userEvent.type(screen.getByLabelText(/long url/i), 'https://example.com');
     await userEvent.type(screen.getByLabelText(/custom alias/i), 'bad alias');
     fireEvent.click(screen.getByRole('button', { name: /shorten url/i }));
     expect(await screen.findByText(/letters, numbers, and hyphens/i)).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it('calls onSubmit with fullUrl and no alias when alias is empty', async () => {

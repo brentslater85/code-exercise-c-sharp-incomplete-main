@@ -15,9 +15,32 @@ export function ShortenForm({ onSubmit, disabled }: ShortenFormProps) {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setValidationError(null);
+    const trimmedUrl = fullUrl.trim();
+    const trimmedAlias = customAlias.trim();
+
+    if (!trimmedUrl) {
+      setValidationError('URL is required.');
+      return;
+    }
+
+    try {
+      const parsedUrl = new URL(trimmedUrl);
+      if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+        throw new Error('Unsupported protocol');
+      }
+    } catch {
+      setValidationError('Please enter a valid URL beginning with http:// or https://.');
+      return;
+    }
+
+    if (trimmedAlias && !/^[\p{L}\p{N}-]{2,64}$/u.test(trimmedAlias)) {
+      setValidationError('Alias must be 2–64 characters and contain only letters, numbers, and hyphens.');
+      return;
+    }
+
     setSubmitting(true);
     try {
-      await onSubmit(fullUrl.trim(), customAlias.trim() || undefined);
+      await onSubmit(trimmedUrl, trimmedAlias || undefined);
       setFullUrl('');
       setCustomAlias('');
     } finally {
