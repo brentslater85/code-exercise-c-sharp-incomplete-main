@@ -24,3 +24,11 @@ public class UrlListItem
     public required string FullUrl { get; set; }
     public required string ShortUrl { get; set; }
 }
+
+public class PagedUrlsResponse
+{
+    public required List<UrlListItem> Items { get; set; }
+    public int Page { get; set; }
+    public int PageSize { get; set; }
+    public int TotalCount { get; set; }
+}

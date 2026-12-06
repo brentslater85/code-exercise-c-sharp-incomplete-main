@@ -28,11 +28,13 @@ public class UrlsController : ControllerBase
 
     // GET /urls
     [HttpGet("urls")]
-    [ProducesResponseType(typeof(IEnumerable<UrlListItem>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetAll()
+    [ProducesResponseType(typeof(PagedUrlsResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
     {
+        if (page < 1 || pageSize < 1 || pageSize > 100 || (long)(page - 1) * pageSize > int.MaxValue)
+            return BadRequest(new { error = "Page must be at least 1, pageSize must be between 1 and 100, and the page offset must be within range." });
         var baseUrl = GetBaseUrl();
-        var urls = await _service.GetAllAsync(baseUrl);
+        var urls = await _service.GetAllAsync(baseUrl, page, pageSize);
         return Ok(urls);
     }
 

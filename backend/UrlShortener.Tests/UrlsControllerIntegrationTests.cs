@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
@@ -144,6 +145,37 @@ public class UrlsControllerIntegrationTests : IClassFixture<WebApplicationFactor
     // --- GET /urls ---
 
     [Fact]
+    public async Task Get_Urls_WithPaging_ReturnsRequestedPageAndTotal()
+    {
+        var client = CreateClient();
+        foreach (var alias in new[] { "page-one", "page-two", "page-three" })
+            (await client.PostAsJsonAsync("/shorten", new { fullUrl = "https://example.com", customAlias = alias }))
+                .StatusCode.Should().Be(HttpStatusCode.Created);
+
+        var first = await client.GetFromJsonAsync<JsonElement>("/urls?page=1&pageSize=2");
+        var second = await client.GetFromJsonAsync<JsonElement>("/urls?page=2&pageSize=2");
+
+        first.GetProperty("totalCount").GetInt32().Should().Be(3);
+        first.GetProperty("page").GetInt32().Should().Be(1);
+        first.GetProperty("pageSize").GetInt32().Should().Be(2);
+        first.GetProperty("items").GetArrayLength().Should().Be(2);
+        second.GetProperty("items").GetArrayLength().Should().Be(1);
+        var firstAliases = first.GetProperty("items").EnumerateArray().Select(x => x.GetProperty("alias").GetString());
+        firstAliases.Should().NotContain(second.GetProperty("items")[0].GetProperty("alias").GetString());
+    }
+
+    [Theory]
+    [InlineData("page=0")]
+    [InlineData("pageSize=0")]
+    [InlineData("pageSize=101")]
+    [InlineData("page=2147483647&pageSize=100")]
+    public async Task Get_Urls_WithInvalidPaging_Returns400(string query)
+    {
+        var response = await CreateClient().GetAsync($"/urls?{query}");
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task Get_Urls_ReturnsAllShortenedUrls()
     {
         var client = CreateClient();
@@ -153,9 +185,11 @@ public class UrlsControllerIntegrationTests : IClassFixture<WebApplicationFactor
         var response = await client.GetAsync("/urls");
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var body = await response.Content.ReadFromJsonAsync<List<UrlListItem>>();
-        body!.Should().Contain(u => u.Alias == "list-one");
-        body.Should().Contain(u => u.Alias == "list-two");
+        var body = await response.Content.ReadFromJsonAsync<PagedUrlsResponse>();
+        body!.Items.Should().Contain(u => u.Alias == "list-one");
+        body.Items.Should().Contain(u => u.Alias == "list-two");
+        body.Page.Should().Be(1);
+        body.PageSize.Should().Be(10);
     }
 
     // --- DELETE /{alias} ---

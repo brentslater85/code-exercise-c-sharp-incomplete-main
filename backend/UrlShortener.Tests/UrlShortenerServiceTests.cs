@@ -132,7 +132,7 @@ public class UrlShortenerServiceTests : IDisposable
         await _sut.ShortenAsync(new ShortenUrlRequest { FullUrl = "https://one.com", CustomAlias = "one" }, BaseUrl);
         await _sut.ShortenAsync(new ShortenUrlRequest { FullUrl = "https://two.com", CustomAlias = "two" }, BaseUrl);
 
-        var results = (await _sut.GetAllAsync(BaseUrl)).ToList();
+        var results = (await _sut.GetAllAsync(BaseUrl)).Items;
 
         results.Should().HaveCount(2);
         results.Should().Contain(r => r.Alias == "one");
@@ -144,7 +144,7 @@ public class UrlShortenerServiceTests : IDisposable
     {
         await _sut.ShortenAsync(new ShortenUrlRequest { FullUrl = "https://example.com", CustomAlias = "abc" }, BaseUrl);
 
-        var results = (await _sut.GetAllAsync(BaseUrl)).ToList();
+        var results = (await _sut.GetAllAsync(BaseUrl)).Items;
 
         results.Single().ShortUrl.Should().Be($"{BaseUrl}/abc");
     }
@@ -154,7 +154,7 @@ public class UrlShortenerServiceTests : IDisposable
     {
         var results = await _sut.GetAllAsync(BaseUrl);
 
-        results.Should().BeEmpty();
+        results.Items.Should().BeEmpty();
     }
 
     // --- DeleteAsync ---

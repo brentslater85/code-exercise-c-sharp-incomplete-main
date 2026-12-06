@@ -52,11 +52,18 @@ public class UrlShortenerService : IUrlShortenerService
         return entry?.FullUrl;
     }
 
-    public async Task<IEnumerable<UrlListItem>> GetAllAsync(string baseUrl)
+    public async Task<PagedUrlsResponse> GetAllAsync(string baseUrl, int page = 1, int pageSize = 10)
     {
-        return await _db.ShortenedUrls
-            .AsNoTracking()
+        if (page < 1 || pageSize < 1 || pageSize > 100 || (long)(page - 1) * pageSize > int.MaxValue)
+            throw new ArgumentOutOfRangeException(nameof(page), "Invalid paging parameters.");
+
+        var query = _db.ShortenedUrls.AsNoTracking();
+        var totalCount = await query.CountAsync();
+        var items = await query
             .OrderByDescending(u => u.CreatedAt)
+            .ThenBy(u => u.Id)
+            .Skip((int)((long)(page - 1) * pageSize))
+            .Take(pageSize)
             .Select(u => new UrlListItem
             {
                 Alias = u.Alias,
@@ -64,6 +71,7 @@ public class UrlShortenerService : IUrlShortenerService
                 ShortUrl = $"{baseUrl}/{u.Alias}"
             })
             .ToListAsync();
+        return new PagedUrlsResponse { Items = items, Page = page, PageSize = pageSize, TotalCount = totalCount };
     }
 
     public async Task<bool> DeleteAsync(string alias)
