@@ -78,9 +78,8 @@ public class UrlShortenerService : IUrlShortenerService
         if (entry is null)
             return false;
 
-        _db.SaveChangesAsync();
         _db.ShortenedUrls.Remove(entry);
-       
+        await _db.SaveChangesAsync();       
      
         return true;
     }
