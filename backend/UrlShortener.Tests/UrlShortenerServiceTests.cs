@@ -79,6 +79,11 @@ public class UrlShortenerServiceTests : IDisposable
     [InlineData("this-alias-is-way-too-long-to-be-accepted-by-the-service-because-it-exceeds-64-characters")]
     [InlineData("bad alias")]  // contains space
     [InlineData("bad/alias")]  // contains slash
+    [InlineData("urls")]
+    [InlineData("URLS")]
+    [InlineData("shorten")]
+    [InlineData("swagger")]
+    [InlineData("café")]
     public async Task ShortenAsync_WithInvalidAlias_ThrowsArgumentException(string alias)
     {
         var request = new ShortenUrlRequest

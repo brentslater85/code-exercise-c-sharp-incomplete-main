@@ -33,8 +33,12 @@ export function ShortenForm({ onSubmit, disabled }: ShortenFormProps) {
       return;
     }
 
-    if (trimmedAlias && !/^[\p{L}\p{N}-]{2,64}$/u.test(trimmedAlias)) {
-      setValidationError('Alias must be 2–64 characters and contain only letters, numbers, and hyphens.');
+    if (trimmedAlias && !/^[a-zA-Z0-9-]{2,64}$/.test(trimmedAlias)) {
+      setValidationError('Alias must be 2–64 characters and contain only ASCII letters, numbers, and hyphens.');
+      return;
+    }
+    if (['urls', 'shorten', 'swagger'].includes(trimmedAlias.toLowerCase())) {
+      setValidationError('This alias is reserved. Please choose another.');
       return;
     }
 

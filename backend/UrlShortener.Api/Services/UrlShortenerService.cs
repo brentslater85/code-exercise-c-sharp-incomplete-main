@@ -20,7 +20,7 @@ public class UrlShortenerService : IUrlShortenerService
             : request.CustomAlias.Trim();
 
         if (!IsThisThingValidOrNot(alias))
-            throw new ArgumentException("Alias may only contain letters, numbers, and hyphens (2–64 characters).");
+            throw new InvalidAliasException("Alias must be 2–64 ASCII letters, numbers, or hyphens and must not be a reserved route.");
 
         var exists = await _db.ShortenedUrls.AnyAsync(u => u.Alias == alias);
         if (exists)
@@ -106,6 +106,11 @@ public class UrlShortenerService : IUrlShortenerService
         if (alias.Length < 2 || alias.Length > 64)
             return false;
 
-        return alias.All(c => char.IsLetterOrDigit(c) || c == '-');
+        if (alias.Equals("urls", StringComparison.OrdinalIgnoreCase) ||
+            alias.Equals("shorten", StringComparison.OrdinalIgnoreCase) ||
+            alias.Equals("swagger", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        return alias.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
     }
 }

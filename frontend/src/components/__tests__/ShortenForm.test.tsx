@@ -37,6 +37,16 @@ describe('ShortenForm', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it.each(['urls', 'URLS', 'shorten', 'swagger', 'café'])('rejects unusable alias %s', async (alias) => {
+    const onSubmit = vi.fn();
+    render(<ShortenForm onSubmit={onSubmit} />);
+    await userEvent.type(screen.getByLabelText(/long url/i), 'https://example.com');
+    await userEvent.type(screen.getByLabelText(/custom alias/i), alias);
+    fireEvent.click(screen.getByRole('button', { name: /shorten url/i }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it('calls onSubmit with fullUrl and no alias when alias is empty', async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     render(<ShortenForm onSubmit={onSubmit} />);

@@ -50,6 +50,38 @@ public class UrlsControllerIntegrationTests : IClassFixture<WebApplicationFactor
 
     // --- POST /shorten ---
 
+    [Theory]
+    [InlineData("urls")]
+    [InlineData("URLS")]
+    [InlineData("shorten")]
+    [InlineData("swagger")]
+    [InlineData("café")]
+    public async Task Post_Shorten_UnusableAlias_Returns400(string alias)
+    {
+        var response = await CreateClient().PostAsJsonAsync("/shorten", new { fullUrl = "https://example.com", customAlias = alias });
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Post_Shorten_ReturnsLinkOnRequestHostThatRedirects()
+    {
+        var client = CreateClient();
+        client.BaseAddress = new Uri("https://shortener.example:8443");
+        var response = await client.PostAsJsonAsync("/shorten", new
+        {
+            fullUrl = "https://example.com/path",
+            customAlias = "host-test"
+        });
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        var body = await response.Content.ReadFromJsonAsync<ShortenUrlResponse>();
+        body!.ShortUrl.Should().Be("https://shortener.example:8443/host-test");
+        response.Headers.Location!.ToString().Should().Be(body.ShortUrl);
+        var redirect = await client.GetAsync(body.ShortUrl);
+        redirect.StatusCode.Should().Be(HttpStatusCode.PermanentRedirect);
+        redirect.Headers.Location!.ToString().Should().Be("https://example.com/path");
+    }
+
     [Fact]
     public async Task Post_Shorten_ValidRequest_Returns201WithShortUrl()
     {

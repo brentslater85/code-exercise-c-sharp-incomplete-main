@@ -23,8 +23,8 @@ public class GlobalExceptionMiddleware
         }
         catch (Exception ex)
         {
-            if (ex is DuplicateAliasException)
-                _logger.LogInformation("Duplicate alias for {Method} {Path}", context.Request.Method, context.Request.Path);
+            if (ex is DuplicateAliasException or InvalidAliasException)
+                _logger.LogInformation("Invalid alias for {Method} {Path}", context.Request.Method, context.Request.Path);
             else
                 _logger.LogError(ex, "Unhandled exception for {Method} {Path}", context.Request.Method, context.Request.Path);
             await WriteErrorResponseAsync(context, ex);
@@ -34,14 +34,14 @@ public class GlobalExceptionMiddleware
     private static async Task WriteErrorResponseAsync(HttpContext context, Exception ex)
     {
         context.Response.ContentType = "application/json";
-        var isDuplicateAlias = ex is DuplicateAliasException;
-        context.Response.StatusCode = isDuplicateAlias
+        var isAliasError = ex is DuplicateAliasException or InvalidAliasException;
+        context.Response.StatusCode = isAliasError
             ? (int)HttpStatusCode.BadRequest
             : (int)HttpStatusCode.InternalServerError;
 
         var response = new
         {
-            error = isDuplicateAlias ? ex.Message : "An unexpected error occurred. Please try again later."
+            error = isAliasError ? ex.Message : "An unexpected error occurred. Please try again later."
         };
 
         await context.Response.WriteAsync(JsonSerializer.Serialize(response));
