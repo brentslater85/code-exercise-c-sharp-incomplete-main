@@ -7,7 +7,6 @@ namespace UrlShortener.Api.Services;
 public class UrlShortenerService : IUrlShortenerService
 {
     private readonly AppDbContext _db;
-
     public UrlShortenerService(AppDbContext db)
     {
         _db = db;

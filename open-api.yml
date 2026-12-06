@@ -1,0 +1,180 @@
+openapi: 3.0.1
+info:
+  title: URL Shortener API
+  version: v1
+  description: API for creating, listing, following, and deleting shortened URLs.
+paths:
+  /shorten:
+    post:
+      summary: Create a shortened URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShortenUrlRequest'
+      responses:
+        '201':
+          description: URL created
+          headers:
+            Location:
+              description: Address of the created short URL
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShortenUrlResponse'
+        '400':
+          description: Invalid request, invalid alias, or alias already taken. Validation errors and alias errors have different response shapes.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/Error'
+                  - $ref: '#/components/schemas/ValidationProblem'
+  /urls:
+    get:
+      summary: List URLs, newest first
+      parameters:
+        - name: page
+          in: query
+          description: One-based page number. The resulting offset must not exceed 2147483647.
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 100
+            default: 10
+      responses:
+        '200':
+          description: Requested page of URLs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedUrlsResponse'
+        '400':
+          description: Invalid paging parameters
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/Error'
+                  - $ref: '#/components/schemas/ValidationProblem'
+  /{alias}:
+    parameters:
+      - name: alias
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Redirect to the original URL
+      responses:
+        '302':
+          description: Redirect to the original URL
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+        '404':
+          $ref: '#/components/responses/AliasNotFound'
+    delete:
+      summary: Delete a shortened URL
+      responses:
+        '204':
+          description: URL deleted
+        '404':
+          $ref: '#/components/responses/AliasNotFound'
+components:
+  responses:
+    AliasNotFound:
+      description: Alias not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    ShortenUrlRequest:
+      type: object
+      required: [fullUrl]
+      properties:
+        fullUrl:
+          type: string
+          format: uri
+        customAlias:
+          type: string
+          nullable: true
+          description: Optional alias of 2–64 ASCII letters, digits, or hyphens. The names urls, shorten, and swagger are reserved, regardless of case.
+    ShortenUrlResponse:
+      type: object
+      required: [alias, fullUrl, shortUrl]
+      properties:
+        alias:
+          type: string
+        fullUrl:
+          type: string
+          format: uri
+        shortUrl:
+          type: string
+          format: uri
+    UrlListItem:
+      type: object
+      required: [alias, fullUrl, shortUrl]
+      properties:
+        alias:
+          type: string
+        fullUrl:
+          type: string
+          format: uri
+        shortUrl:
+          type: string
+          format: uri
+    PagedUrlsResponse:
+      type: object
+      required: [items, page, pageSize, totalCount]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/UrlListItem'
+        page:
+          type: integer
+          format: int32
+        pageSize:
+          type: integer
+          format: int32
+        totalCount:
+          type: integer
+          format: int32
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+    ValidationProblem:
+      type: object
+      description: ASP.NET Core model validation response.
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
