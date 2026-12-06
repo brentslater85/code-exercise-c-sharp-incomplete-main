@@ -1,6 +1,8 @@
 import { useUrlShortener } from './hooks/useUrlShortener';
 import { ShortenForm } from './components/ShortenForm';
 import { ResultBanner } from './components/ResultBanner';
+import { Header } from './components/Header';
+import { UrlSection } from './components/UrlSection';
 
 export default function App() {
   const { urls, loading, error, lastCreated, shorten, deleteUrl, clearLastCreated } =
@@ -8,15 +10,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="app-header">
-        <div className="app-header__inner">
-          <div className="logo">
-            <span className="logo__mark" aria-hidden="true">⌁</span>
-            <span className="logo__name">Snip</span>
-          </div>
-          <p className="tagline">Long URLs, made short.</p>
-        </div>
-      </header>
+      <Header />
 
       <main className="app-main">
         <section className="card shorten-card" aria-labelledby="shorten-heading">
@@ -36,24 +30,7 @@ export default function App() {
           </div>
         )}
 
-        <section className="card" aria-labelledby="list-heading">
-          <h2 id="list-heading" className="card__title">
-            All shortened URLs
-            {urls.length > 0 && (
-              <span className="badge">{urls.length}</span>
-            )}
-          </h2>
-          <ul>
-            {urls.map((url) => (
-              <li key={url.alias}>
-                <a href={url.shortUrl}>{url.shortUrl}</a>
-                {' → '}
-                {url.fullUrl}
-              </li>
-            ))}
-          </ul>
-                 
-        </section>
+        <UrlSection urls={urls} loading={loading} onDelete={deleteUrl} />
       </main>
 
       <footer className="app-footer">
