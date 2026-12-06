@@ -21,7 +21,7 @@ public class UrlsController : ControllerBase
     [HttpPost("shorten")]
     public async Task<IActionResult> Shorten([FromBody] ShortenUrlRequest request)
     {        
-        var response = await _service.ShortenAsync(request, "http://localhost:8080");
+        var response = await _service.ShortenAsync(request, "http://snip.com");
         return Created(response.ShortUrl, response);
     }
 
