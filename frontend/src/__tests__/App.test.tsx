@@ -51,8 +51,11 @@ describe('App URL flows', () => {
     render(<App />);
     await screen.findByText(/no shortened urls yet/i);
     await user.type(screen.getByLabelText(/long url/i), item.fullUrl);
+    await user.type(screen.getByLabelText(/custom alias/i), 'my-alias');
     await user.click(screen.getByRole('button', { name: /shorten url/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Alias already taken');
+    expect(screen.getByLabelText(/long url/i)).toHaveValue(item.fullUrl);
+    expect(screen.getByLabelText(/custom alias/i)).toHaveValue('my-alias');
   });
 
   it('removes only the deleted URL after a successful delete', async () => {

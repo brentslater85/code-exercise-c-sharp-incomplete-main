@@ -47,6 +47,8 @@ export function ShortenForm({ onSubmit, disabled }: ShortenFormProps) {
       await onSubmit(trimmedUrl, trimmedAlias || undefined);
       setFullUrl('');
       setCustomAlias('');
+    } catch {
+      // The caller displays the error; retain the inputs for a retry.
     } finally {
       setSubmitting(false);
     }
