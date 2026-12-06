@@ -39,12 +39,18 @@ describe('api service', () => {
     globalThis.fetch = vi.fn().mockResolvedValue({
       ok: true,
       status: 200,
-      json: async () => [],
+      json: async () => ({ items: [], page: 2, pageSize: 10, totalCount: 0 }),
     } as Response);
 
-    await api.listAll();
+    await api.listAll(2, 10);
 
-    expect(fetch).toHaveBeenCalledWith('/urls');
+    expect(fetch).toHaveBeenCalledWith('/urls?page=2&pageSize=10');
+  });
+
+  it('reports an incompatible URL response instead of returning invalid page data', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => [] } as Response);
+
+    await expect(api.listAll()).rejects.toThrow(/restart the api/i);
   });
 
   it('delete sends DELETE to /{alias}', async () => {

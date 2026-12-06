@@ -5,7 +5,7 @@ import { Header } from './components/Header';
 import { UrlSection } from './components/UrlSection';
 
 export default function App() {
-  const { urls, loading, error, lastCreated, shorten, deleteUrl, clearLastCreated } =
+  const { urls, loading, page, pageSize, totalCount, goToPage, error, lastCreated, shorten, deleteUrl, clearLastCreated } =
     useUrlShortener();
 
   return (
@@ -30,7 +30,7 @@ export default function App() {
           </div>
         )}
 
-        <UrlSection urls={urls} loading={loading} onDelete={deleteUrl} />
+        <UrlSection urls={urls} loading={loading} page={page} pageSize={pageSize} totalCount={totalCount} onPageChange={goToPage} onDelete={deleteUrl} />
       </main>
 
       <footer className="app-footer">

@@ -18,8 +18,8 @@ export function UrlTable({ urls, onDelete }: UrlTableProps) {
           {' → '}
           {url.fullUrl}
           {' '}
-          <button type="button" onClick={() => void onDelete(url.alias)}>
-            Delete
+          <button type="button" className="delete-url" aria-label={`Delete ${url.alias}`} title={`Delete ${url.alias}`} onClick={() => void onDelete(url.alias)}>
+            <span aria-hidden="true">×</span>
           </button>
         </li>
       ))}

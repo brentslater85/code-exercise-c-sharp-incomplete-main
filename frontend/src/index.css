@@ -183,6 +183,8 @@ input:disabled { opacity: 0.6; cursor: not-allowed; }
   transition: background 0.15s;
 }
 .btn-secondary:hover { background: #dbeafe; }
+.btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+.pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
 
 .btn-ghost {
   padding: 6px 10px;
@@ -212,6 +214,24 @@ input:disabled { opacity: 0.6; cursor: not-allowed; }
   background: var(--danger);
   color: #fff;
 }
+
+.delete-url {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--danger);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.delete-url:hover { background: #fef2f2; color: var(--danger-hover); }
+.delete-url:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }
 
 /* ── Result banner ───────────────────────────────── */
 .result-banner {

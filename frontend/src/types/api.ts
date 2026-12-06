@@ -15,6 +15,13 @@ export interface UrlListItem {
   shortUrl: string;
 }
 
+export interface PagedUrlsResponse {
+  items: UrlListItem[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+}
+
 export interface ApiError {
   error: string;
 }
