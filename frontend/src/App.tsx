@@ -43,8 +43,16 @@ export default function App() {
               <span className="badge">{urls.length}</span>
             )}
           </h2>
-
-         
+          <ul>
+            {urls.map((url) => (
+              <li key={url.alias}>
+                <a href={url.shortUrl}>{url.shortUrl}</a>
+                {' → '}
+                {url.fullUrl}
+              </li>
+            ))}
+          </ul>
+                 
         </section>
       </main>
 
