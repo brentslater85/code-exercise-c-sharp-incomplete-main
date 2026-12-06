@@ -89,7 +89,9 @@ public class UrlShortenerService : IUrlShortenerService
 
     private static string GenerateAlias()
     {
-        return new string(""); // Placeholder for alias generation logic
+        return Convert.ToHexString(
+            System.Security.Cryptography.RandomNumberGenerator.GetBytes(6)
+            ).ToLowerInvariant();
     }
 
     private static bool IsThisThingValidOrNot(string alias)
